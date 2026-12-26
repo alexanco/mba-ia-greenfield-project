@@ -48,3 +48,67 @@ export class TokenReuseDetectedException extends DomainException {
     );
   }
 }
+
+export class ProcessingUnavailableException extends DomainException {
+  constructor() {
+    super(
+      'PROCESSING_UNAVAILABLE',
+      503,
+      'Video processing is temporarily unavailable, try again',
+    );
+  }
+}
+
+export class VideoNotFoundException extends DomainException {
+  constructor() {
+    super('VIDEO_NOT_FOUND', 404, 'Video not found');
+  }
+}
+
+export class ChannelNotFoundException extends DomainException {
+  constructor() {
+    super('CHANNEL_NOT_FOUND', 404, 'Channel not found');
+  }
+}
+
+export class InvalidPartNumberException extends DomainException {
+  constructor() {
+    super(
+      'INVALID_PART_NUMBER',
+      400,
+      'Part number is greater than the number of parts of this upload',
+    );
+  }
+}
+
+export class UploadNotInProgressException extends DomainException {
+  constructor() {
+    super(
+      'UPLOAD_NOT_IN_PROGRESS',
+      409,
+      'This video is not receiving an upload',
+    );
+  }
+}
+
+export class UploadIncompleteException extends DomainException {
+  constructor() {
+    super('UPLOAD_INCOMPLETE', 409, 'Some parts of the upload are missing');
+  }
+}
+
+export class UploadExpiredException extends DomainException {
+  constructor() {
+    super('UPLOAD_EXPIRED', 410, 'The upload has expired, start a new one');
+  }
+}
+
+export class UploadSizeMismatchException extends DomainException {
+  constructor() {
+    super(
+      'UPLOAD_SIZE_MISMATCH',
+      422,
+      'The uploaded size differs from the declared size',
+    );
+  }
+}

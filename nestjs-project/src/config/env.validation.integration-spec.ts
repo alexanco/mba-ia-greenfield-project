@@ -6,6 +6,8 @@ const requiredEnv = {
   DB_NAME: 'db',
   JWT_SECRET: 'secret',
   JWT_REFRESH_SECRET: 'refresh-secret',
+  STORAGE_ACCESS_KEY: 'access',
+  STORAGE_SECRET_KEY: 'secret',
 };
 
 const validate = (env: Record<string, string>) =>
@@ -32,8 +34,48 @@ describe('envValidationSchema — SWAGGER_ENABLED', () => {
   });
 
   it('should apply default false when SWAGGER_ENABLED is not set', () => {
-    const { value, error } = validate({});
-    expect(error).toBeUndefined();
+    const result = validate({});
+    const value = result.value as { SWAGGER_ENABLED: string };
+    expect(result.error).toBeUndefined();
     expect(value.SWAGGER_ENABLED).toBe('false');
+  });
+});
+
+describe('envValidationSchema — storage and queue', () => {
+  it.each(['STORAGE_ACCESS_KEY', 'STORAGE_SECRET_KEY'])(
+    'should require %s and name it in the error',
+    (name) => {
+      const { error } = envValidationSchema.validate(
+        { ...requiredEnv, [name]: undefined },
+        { allowUnknown: true, abortEarly: false },
+      );
+      expect(error?.message).toContain(name);
+    },
+  );
+
+  it('should apply the defaults of the optional variables', () => {
+    const result = validate({});
+    expect(result.error).toBeUndefined();
+    expect(result.value).toMatchObject({
+      STORAGE_ENDPOINT: 'http://minio:9000',
+      STORAGE_PUBLIC_ENDPOINT: 'http://localhost:9000',
+      STORAGE_REGION: 'us-east-1',
+      STORAGE_BUCKET: 'streamtube',
+      REDIS_HOST: 'redis',
+      REDIS_PORT: 6379,
+      QUEUE_PREFIX: 'streamtube',
+    });
+  });
+
+  it.each(['STORAGE_ENDPOINT', 'STORAGE_PUBLIC_ENDPOINT'])(
+    'should reject an invalid URL in %s',
+    (name) => {
+      const { error } = validate({ [name]: 'not a url' });
+      expect(error?.message).toContain(name);
+    },
+  );
+
+  it('should run the suites with an isolated queue prefix', () => {
+    expect(process.env.QUEUE_PREFIX).toBe('streamtube-test');
   });
 });

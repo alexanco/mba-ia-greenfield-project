@@ -1,6 +1,7 @@
 import { DataSource, Repository } from 'typeorm';
 import { RefreshToken } from '../auth/entities/refresh-token.entity';
 import { VerificationToken } from '../auth/entities/verification-token.entity';
+import { ChannelNotFoundException } from '../common/exceptions/domain.exception';
 import {
   cleanAllTables,
   createTestDataSource,
@@ -42,6 +43,25 @@ describe('ChannelsService (integration)', () => {
       }),
     );
   }
+
+  describe('findByUserId', () => {
+    it('returns the channel of the user', async () => {
+      const user = await createUser();
+      const channel = await channelsService.createChannel(user.id, user.email);
+
+      await expect(
+        channelsService.findByUserId(user.id),
+      ).resolves.toMatchObject({ id: channel.id });
+    });
+
+    it('throws ChannelNotFoundException when the user has no channel', async () => {
+      const user = await createUser();
+
+      await expect(channelsService.findByUserId(user.id)).rejects.toThrow(
+        ChannelNotFoundException,
+      );
+    });
+  });
 
   describe('createChannel', () => {
     it('persists a channel derived from email', async () => {
