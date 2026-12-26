@@ -128,4 +128,38 @@ describe('exportSpec (integration)', () => {
       }
     }
   });
+
+  it.each([
+    ['/videos', 'post', ['201', '400', '401', '404', '429']],
+    [
+      '/videos/{publicId}/upload/part-urls',
+      'post',
+      ['200', '400', '401', '404', '409', '410', '429'],
+    ],
+    [
+      '/videos/{publicId}/upload/complete',
+      'post',
+      ['202', '401', '404', '409', '410', '422', '429', '503'],
+    ],
+    ['/videos/{publicId}', 'get', ['200', '401', '404', '429']],
+    ['/videos/{publicId}/stream', 'get', ['302', '404', '429']],
+    ['/videos/{publicId}/download', 'get', ['302', '404', '429']],
+  ])('documents every status of %s (%s)', (path, method, statuses) => {
+    const paths = document.paths as Record<
+      string,
+      Record<string, { responses: Record<string, unknown> }>
+    >;
+    const { responses } = paths[path][method];
+
+    expect(Object.keys(responses).sort()).toEqual(statuses);
+    for (const status of statuses.filter((s) => Number(s) >= 400)) {
+      expect(responses[status]).toMatchObject({
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/ApiErrorEnvelope' },
+          },
+        },
+      });
+    }
+  });
 });

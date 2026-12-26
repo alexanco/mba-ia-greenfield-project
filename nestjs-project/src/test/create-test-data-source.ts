@@ -30,6 +30,11 @@ export function createTestDataSource(
 export async function cleanAllTables(dataSource: DataSource): Promise<void> {
   await dataSource.query('DELETE FROM "refresh_tokens"');
   await dataSource.query('DELETE FROM "verification_tokens"');
+  // Suites that do not register Video may run before the table exists.
+  const [{ videos }] = await dataSource.query<{ videos: string | null }[]>(
+    `SELECT to_regclass('public.videos') AS videos`,
+  );
+  if (videos) await dataSource.query('DELETE FROM "videos"');
   await dataSource.query('DELETE FROM "channels"');
   await dataSource.query('DELETE FROM "users"');
 }

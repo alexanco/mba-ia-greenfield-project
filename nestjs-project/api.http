@@ -118,3 +118,53 @@ Content-Type: {{contentType}}
   "token": "{{resetToken}}",
   "new_password": "new-password123"
 }
+
+
+###
+# ─────────────────────────────────────────────
+# VÍDEOS
+# ─────────────────────────────────────────────
+
+### 10. Iniciar upload — public_id capturado automaticamente
+# size_bytes precisa ser o tamanho exato do arquivo
+# @name createVideo
+POST {{baseUrl}}/videos
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+{
+  "file_name": "aula.mp4",
+  "content_type": "video/mp4",
+  "size_bytes": 104857600,
+  "title": "Minha primeira aula"
+}
+
+
+### 11. Assinar URLs das partes (até 20 por chamada)
+# Envie cada parte com PUT na URL recebida: curl -T parte-1 "<url>"
+@publicId = {{createVideo.response.body.$.public_id}}
+POST {{baseUrl}}/videos/{{publicId}}/upload/part-urls
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+{
+  "part_numbers": [1, 2]
+}
+
+
+### 12. Concluir upload e iniciar o processamento
+POST {{baseUrl}}/videos/{{publicId}}/upload/complete
+Authorization: Bearer {{accessToken}}
+
+
+### 13. Dados do vídeo — o token só é necessário antes de o vídeo ficar pronto
+GET {{baseUrl}}/videos/{{publicId}}
+Authorization: Bearer {{accessToken}}
+
+
+### 14. Assistir (302 para o storage, que aceita Range)
+GET {{baseUrl}}/videos/{{publicId}}/stream
+
+
+### 15. Baixar o arquivo original (302 para o storage)
+GET {{baseUrl}}/videos/{{publicId}}/download
