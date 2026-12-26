@@ -7,6 +7,14 @@ import {
   InvalidTokenException,
   TokenExpiredException,
   TokenReuseDetectedException,
+  VideoNotFoundException,
+  ChannelNotFoundException,
+  InvalidPartNumberException,
+  UploadNotInProgressException,
+  UploadIncompleteException,
+  UploadExpiredException,
+  UploadSizeMismatchException,
+  ProcessingUnavailableException,
 } from '../exceptions/domain.exception';
 
 describe('DomainExceptionFilter', () => {
@@ -95,6 +103,26 @@ describe('DomainExceptionFilter', () => {
     expect(mockJson).toHaveBeenCalledWith({
       statusCode: 401,
       error: 'TOKEN_REUSE_DETECTED',
+      message: expect.any(String) as string,
+    });
+  });
+
+  it.each([
+    [VideoNotFoundException, 404, 'VIDEO_NOT_FOUND'],
+    [ChannelNotFoundException, 404, 'CHANNEL_NOT_FOUND'],
+    [InvalidPartNumberException, 400, 'INVALID_PART_NUMBER'],
+    [UploadNotInProgressException, 409, 'UPLOAD_NOT_IN_PROGRESS'],
+    [UploadIncompleteException, 409, 'UPLOAD_INCOMPLETE'],
+    [UploadExpiredException, 410, 'UPLOAD_EXPIRED'],
+    [UploadSizeMismatchException, 422, 'UPLOAD_SIZE_MISMATCH'],
+    [ProcessingUnavailableException, 503, 'PROCESSING_UNAVAILABLE'],
+  ])('maps %p to %i with %s', (Exception, status, errorCode) => {
+    filter.catch(new Exception(), mockHost);
+
+    expect(mockStatus).toHaveBeenCalledWith(status);
+    expect(mockJson).toHaveBeenCalledWith({
+      statusCode: status,
+      error: errorCode,
       message: expect.any(String) as string,
     });
   });
